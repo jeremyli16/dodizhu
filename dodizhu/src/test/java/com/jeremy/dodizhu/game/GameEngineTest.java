@@ -21,7 +21,7 @@ public class GameEngineTest {
 
         GameListener listener = new GameListener() {
             @Override
-            public void onBiddingStart(Player firstBidder) {
+            public void onBiddingStart(Player firstBidder, int currentHighestBid) {
                 int startIdx = players.indexOf(firstBidder);
                 engineRef[0].submitBid(players.get(startIdx), 1);
                 engineRef[0].submitBid(players.get((startIdx + 1) % 3), 0);
@@ -43,11 +43,10 @@ public class GameEngineTest {
                 engineRef[0].submitPass(player);
             }
 
-            @Override public void onGameStart(GameState state) { }
+            @Override public void onGameStart(GameState state) {}
+            @Override public void onNextBidder(Player nextBidder, int currentHighestBid) {}
             @Override public void onKittyRevealed(List<Card> kitty, Player landlord) {}
-            @Override public void onNextBidder(Player nextBidder) { }
-            @Override
-            public void onGameOver(Player winner, int finalScore) {
+            @Override public void onGameOver(Player winner, int finalScore) {
                 gameWinner[0] = winner;
             }
         };

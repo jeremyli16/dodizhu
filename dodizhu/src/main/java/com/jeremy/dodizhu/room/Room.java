@@ -75,13 +75,13 @@ public class Room implements GameListener {
     }
 
     @Override
-    public void onBiddingStart(Player firstBidder) {
-        promptBid(firstBidder, firstBidder.getName() + " bids first");
+    public void onBiddingStart(Player firstBidder, int currentHighestBid) {
+        promptBid(firstBidder, firstBidder.getName() + " bids first", currentHighestBid);
     }
 
     @Override
-    public void onNextBidder(Player nextBidder) {
-        promptBid(nextBidder, "It's " + nextBidder.getName() + "'s turn to bid");
+    public void onNextBidder(Player nextBidder, int currentHighestBid) {
+        promptBid(nextBidder, "It's " + nextBidder.getName() + "'s turn to bid", currentHighestBid);
     }
 
     @Override
@@ -138,12 +138,13 @@ public class Room implements GameListener {
         return null;
     }
 
-    private void promptBid(Player bidder, String broadcastMessage) {
+    private void promptBid(Player bidder, String broadcastMessage, int currentHighestBid) {
         for (HumanPlayer p : players) {
             if (!p.equals(bidder)) {
                 OutgoingMessage msg = new OutgoingMessage();
                 msg.setType(MessageType.BIDDING_START);
                 msg.setMessage(broadcastMessage);
+                msg.setCurrentHighestBid(currentHighestBid);
                 sendToPlayer(p.getSessionId(), msg);
             }
         }
@@ -151,6 +152,7 @@ public class Room implements GameListener {
         OutgoingMessage bidMsg = new OutgoingMessage();
         bidMsg.setType(MessageType.PROMPT_BID);
         bidMsg.setMessage("Please submit your bid");
+        bidMsg.setCurrentHighestBid(currentHighestBid);
         sendToPlayer(sessionId, bidMsg);
     }
 

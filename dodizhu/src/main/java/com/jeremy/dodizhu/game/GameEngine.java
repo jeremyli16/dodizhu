@@ -9,7 +9,6 @@ public class GameEngine implements RoundListener, BiddingListener {
     private Round currentRound;
     private BiddingPhase biddingPhase;
     private Deck deck;
-    private int startingPlayerIndex;
     private GameListener listener;
 
     public GameEngine(List<Player> players, GameListener listener) {
@@ -29,17 +28,13 @@ public class GameEngine implements RoundListener, BiddingListener {
         players.get(2).receiveCards(hands.player3);
         List<Card> kitty = deck.getKitty();
         gameState = new GameState(players, kitty);
-        startingPlayerIndex = new Random().nextInt(players.size());
+        int startingPlayerIndex = new Random().nextInt(players.size());
         biddingPhase = new BiddingPhase(players, kitty, this);
         biddingPhase.startBidding(startingPlayerIndex);
-        listener.onBiddingStart(players.get(startingPlayerIndex));
     }
 
     public void submitBid(Player player, int bid) {
         biddingPhase.submitBid(player, bid);
-        if (biddingPhase.isBiddingComplete() && gameState.getLandlord() == null) {
-            startGame();
-        }
     }
 
     public void submitPlay(Player player, Play play) {
@@ -65,14 +60,6 @@ public class GameEngine implements RoundListener, BiddingListener {
         listener.onGameOver(winner, totalScore);
     }
 
-    public PublicGameState getPublicViewFor(Player player) {
-        return gameState.getPublicView(
-                player,
-                currentRound != null ? currentRound.getCurrentPlay() : null,
-                currentRound != null ? currentRound.getCurrentPlayer() : null
-        );
-    }
-
     @Override
     public void onRoundOver(Player winner) {
         gameState.updateAfterRound();
@@ -93,12 +80,21 @@ public class GameEngine implements RoundListener, BiddingListener {
     }
 
     @Override
-    public void onNextBidder(Player nextBidder) {
-        listener.onNextBidder(nextBidder);
+    public void onNextBidder(Player nextBidder, int currentHighestBid) {
+        listener.onNextBidder(nextBidder, currentHighestBid);
+    }
+
+    @Override
+    public void onBiddingStart(Player firstBidder, int currentHighestBid) {
+        listener.onBiddingStart(firstBidder, currentHighestBid);
     }
 
     @Override
     public void onBiddingComplete(Player landlord) {
+        if (landlord == null) {
+            startGame(); // redeal
+            return;
+        }
         biddingPhase.assignLandlord(landlord);
         gameState.setLandlord(landlord);
         listener.onKittyRevealed(deck.getKitty(), landlord);

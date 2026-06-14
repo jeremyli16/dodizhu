@@ -13,6 +13,7 @@ public class OutgoingMessage {
     private List<Card> kitty;
     private String landlordName;
     private int finalScore;
+    private int currentHighestBid;
 
     public MessageType getType() {
         return type;
@@ -58,10 +59,19 @@ public class OutgoingMessage {
         this.finalScore = finalScore;
     }
 
+    public int getCurrentHighestBid() {
+        return currentHighestBid;
+    }
+
+    public void setCurrentHighestBid(int currentHighestBid) {
+        this.currentHighestBid = currentHighestBid;
+    }
+
     public static OutgoingMessage error(String message) {
         OutgoingMessage msg = new OutgoingMessage();
         msg.setType(MessageType.ERROR);
         msg.setMessage(message);
         return msg;
     }
+
 }

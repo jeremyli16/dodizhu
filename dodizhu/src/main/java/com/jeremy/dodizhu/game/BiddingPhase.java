@@ -21,23 +21,32 @@ public class BiddingPhase {
 
     public void startBidding(int startIndex) {
         this.currentPlayerIndex = startIndex;
+        this.bidCount = 0;
+        listener.onBiddingStart(players.get(startIndex), curMaxBid);
         promptNextBid();
     }
 
-    public Player submitBid(Player player, int bid) {
-        if (!validBid(bid)) return null;
+    public void submitBid(Player player, int bid) {
+        if (!validBid(bid)) return;
         this.bidCount++;
         if (bid > curMaxBid) {
             curMaxBid = bid;
             curMaxBidder = player;
         }
-        if (bid == 3) return curMaxBidder;
+        if (bid == 3) {
+            listener.onBiddingComplete(curMaxBidder);
+            return;
+        }
         if (bidCount == players.size()) {
-            return curMaxBid == 0 ? null : curMaxBidder;
+            if (curMaxBid == 0) {
+                listener.onBiddingComplete(null); // all passed
+            } else {
+                listener.onBiddingComplete(curMaxBidder);
+            }
+            return;
         }
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
         promptNextBid();
-        return null;
     }
 
     private void promptNextBid() {
@@ -46,7 +55,7 @@ public class BiddingPhase {
             int bid = ((AIPlayer) current).decideBid(curMaxBid);
             submitBid(current, bid);
         } else {
-            listener.onNextBidder(current);
+            listener.onNextBidder(current, curMaxBid);
         }
     }
 
